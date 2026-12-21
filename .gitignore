@@ -1,0 +1,18 @@
+build/
+build-*/
+/run/
+.DS_Store
+._*
+# Never commit game data
+*.gba
+*.sav
+*.srm
+*.PBP
+*.elf
+*.o
+*.log
+build.log
+structs.log
+__pycache__/
+game.dat
+romdata.bin

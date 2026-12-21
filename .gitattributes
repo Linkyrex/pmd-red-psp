@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.PNG binary
+*.png binary
+*.xz binary
+*.sav binary
+patches/*.patch -text
