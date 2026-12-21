@@ -2,7 +2,10 @@ name: Build
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
+permissions:
+  contents: write # (the release, for tags)
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -10,11 +13,26 @@ jobs:
       - uses: actions/checkout@v4
       - run: ./build.sh
       - run: ./build.sh --test
+      - name: Zip
+        run: |
+          mkdir -p release/PMD_RED
+          cp build/pbp/EBOOT.PBP build/pbp/buttons.prx build/pbp/game.dat build/pbp/romdata.bin release/PMD_RED/
+          cd release && zip -qrX pmd-red-psp-$(cat ../VERSION).zip PMD_RED
       - uses: actions/upload-artifact@v4
         with:
           name: PMD_RED
-          path: |
-            build/pbp/EBOOT.PBP
-            build/pbp/buttons.prx
-            build/pbp/game.dat
-            build/pbp/romdata.bin
+          path: release/PMD_RED
+      # A tag v1.2.3 (= VERSION) releases this build; notes: its section of CHANGELOG.md
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          [ "$v" = "$(cat VERSION)" ] || { echo "tag $GITHUB_REF_NAME does not match VERSION $(cat VERSION)"; exit 1; }
+          awk -v v="$v" '$0 ~ "^## "v" " {f=1; next} /^## / {f=0} f' CHANGELOG.md > notes.md
+          cat >> notes.md <<'EOF'
+
+          **Install:** copy the folder `PMD_RED` to `PSP/GAME/` and put your own ROM of *Pokémon Mystery Dungeon: Red Rescue Team* (USA) into it. No ROM is included. See the [README](https://github.com/${{ github.repository }}#install).
+          EOF
+          gh release create "$GITHUB_REF_NAME" release/pmd-red-psp-$v.zip --title "$v" --notes-file notes.md

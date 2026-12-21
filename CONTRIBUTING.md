@@ -12,3 +12,5 @@
   difference, or some of the ROM's data is not in the list.
 - Before a pull request: `./build.sh` and `./build.sh --test` must pass; for renderer changes also run the picture
   comparison in [docs/TESTING.md](docs/TESTING.md).
+- Releases: raise `VERSION`, add its section to `CHANGELOG.md`, push a tag `v<VERSION>`: the workflow builds and releases
+  the zip.
